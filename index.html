@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh;background:radial-gradient(circle at 50% 0,#3a1030,#10040f 55%,#000);color:#ffe6f0;font-family:Tajawal,sans-serif;overflow:hidden}
+canvas,video{position:fixed;inset:0;width:100%;height:100%}
+video{object-fit:contain;background:#000;opacity:0;visibility:hidden;transition:opacity 1.5s}
+main{position:relative;min-height:100dvh;display:grid;place-items:center;padding:16px;transition:opacity .8s,transform .8s}
+.card{width:min(340px,100%);text-align:center}
+h1{font:700 42px "Aref Ruqaa",serif;text-shadow:0 0 24px #ff5fa8}
+p{margin-top:4px;opacity:.7}
+.dots{display:flex;direction:ltr;justify-content:center;gap:12px;margin:24px 0 8px}
+.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid #ff8fc0;transition:.25s}
+.dots i.on{background:#ff8fc0;box-shadow:0 0 14px #ff5fa8;transform:scale(1.15)}
+#msg{height:24px;color:#ff8a8a;font-size:14px}
+.pad{display:grid;direction:ltr;grid-template-columns:repeat(3,68px);gap:14px;justify-content:center;margin-top:10px}
+button{height:68px;border-radius:50%;border:1px solid #ff8fc044;background:#ffffff0d;color:inherit;font:400 26px Tajawal,sans-serif;cursor:pointer;transition:.15s}
+button:hover{border-color:#ff8fc0}
+button:active{background:#eb5096;transform:scale(.92)}
+button:focus-visible{outline:2px solid #fff}
+.zero{grid-column:2}
+.shake{animation:s .4s}
+@keyframes s{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.open main{opacity:0;transform:scale(1.1);pointer-events:none}
+.open canvas{display:none}
+.open video{opacity:1;visibility:visible}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<video id="v" src="sakura_music.mp4" loop playsinline preload="auto"></video>
+<main>
+  <div class="card" id="card">
+    <h1>في مفاجأة ليكي</h1>
+    <p>اكتبي كلمة السر عشان تفتحيها</p>
+    <div class="dots" id="dots"></div>
+    <div id="msg" role="alert"></div>
+    <div class="pad" id="pad"></div>
+  </div>
+</main>
+<script>
+const PASSWORD = "2472007";
+const $ = id => document.getElementById(id);
+let typed = "", open = false;
+
+for (let i = 0; i < PASSWORD.length; i++) $("dots").append(document.createElement("i"));
+for (const k of "123456789⌫0".replace("⌫", "") + "⌫") {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = k;
+  if (k === "0") b.className = "zero";
+  if (k === "⌫") b.ariaLabel = "مسح";
+  b.onclick = () => press(k);
+  $("pad").append(b);
+}
+
+function show() {
+  [...$("dots").children].forEach((d, i) => d.classList.toggle("on", i < typed.length));
+}
+
+function press(k) {
+  if (open) return;
+  $("msg").textContent = "";
+  if (k === "⌫") typed = typed.slice(0, -1);
+  else if (typed.length < PASSWORD.length) typed += k;
+  show();
+  if (typed.length < PASSWORD.length) return;
+  if (typed === PASSWORD) {
+    open = true;
+    document.body.classList.add("open");
+    $("v").play().catch(() => { $("v").controls = true; });
+  } else {
+    $("card").classList.add("shake");
+    $("msg").textContent = "كلمة السر غلط، جرّبي تاني";
+    typed = "";
+    setTimeout(() => { $("card").classList.remove("shake"); show(); }, 400);
+  }
+}
+
+addEventListener("keydown", e => {
+  if (/^[0-9]$/.test(e.key)) press(e.key);
+  if (e.key === "Backspace") press("⌫");
+});
+
+// falling petals behind the lock screen
+const c = $("c"), x = c.getContext("2d");
+const petals = Array.from({length: 45}, () => ({
+  x: Math.random(), y: Math.random(), s: 4 + Math.random() * 7,
+  v: .0004 + Math.random() * .0009, p: Math.random() * 6.28
+}));
+(function loop(t) {
+  if (open) return;
+  c.width = innerWidth; c.height = innerHeight;
+  for (const f of petals) {
+    f.y = (f.y + f.v) % 1.05;
+    x.fillStyle = "rgba(255,160,200,.45)";
+    x.beginPath();
+    x.ellipse(f.x * c.width + 25 * Math.sin(t / 900 + f.p), f.y * c.height, f.s, f.s * .55, t / 700 + f.p, 0, 6.28);
+    x.fill();
+  }
+  requestAnimationFrame(loop);
+})(0);
+</script>
+</body>
+</html>
